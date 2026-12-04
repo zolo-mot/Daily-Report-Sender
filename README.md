@@ -62,18 +62,38 @@ Inside each project, lines are ordered done → in review → in progress.
 
 **Company data.** Your PR titles and descriptions, linked issue text, changed file names (including uncommitted ones on your Mac) and commit messages go to Anthropic through your own Claude account, and to Groq (a third-party AI service) only if you added a Groq key and Claude failed. File contents and code are never sent. Session notes and times stay on your Mac.
 
+## Task Manager
+
+Task Manager tasks ([tasks.otmops.com](https://tasks.otmops.com)) are created from your plan and then move by themselves as you work.
+
+1. The PM creates the sprint with two tasks: "Create development doc and plan" and "Create task list".
+2. You write the development doc and plan, then tell Claude Code: **"Create tasks of Deposit bonus 2027"**. The `sprint-tasks` skill reads the doc and plan and makes one task per planned PR, with due dates, labels (`BE`, `FE`, `MOBILE`) and importance. It shows you the table first and creates nothing until you agree. The tasks go into the PM's sprint as "To do", assigned to you. Running it again skips tasks that already exist.
+3. Name each branch and PR after its task, and statuses follow:
+
+| Status | When | How fast |
+| :- | :- | :- |
+| In progress | A Claude Code session works on `feat/MFTT-37-activation-api` (any branch with the key) | right away (Claude Code hook) |
+| In review | `gh pr create`, `gh pr ready` or `git push` in Claude Code, and the PR is open and not a draft | right away (Claude Code hook) |
+| Done | The PR is merged | at the daily report (4:40 PM and when it's sent) |
+
+The daily report also catches anything the hooks missed, such as a PR opened on github.com or commits made outside Claude Code. Statuses only move forward, and tasks assigned to someone else are never changed. Merges aren't checked during the day, so a PR merged after the report shows up as Done the next day.
+
+**Branch and PR names.** Write PRs with the team's `/pr` skill as usual (title `type(scope): subject`, no key). Put the task key in the branch, e.g. `feat/MFTT-37-client-deposit-bonus-grant`, and `/pr` adds the footer `Refs: MFTT-37` to the body; that footer is what links the PR to the task. One PR for several tasks: `Refs: MFTT-34, MFTT-36`. One task over several PRs: only the last PR has the key in its branch and `Refs:`; the earlier ones use a branch without the key and the footer `Part-of: MFTT-37`, which moves the task to In progress or In review but not Done.
+
+**Key.** Make a **Read and write** key on Task Manager's API page; the installer asks for it and saves it in `~/.config/daily-report/tasks_key`. Without a key, the Task Manager part is off and the report works as before. To add one later: `printf '%s' 'your-key' > ~/.config/daily-report/tasks_key && chmod 600 ~/.config/daily-report/tasks_key`.
+
 ## Install (macOS)
 
 You need [Homebrew](https://brew.sh), Claude Code (logged in), [GitHub CLI](https://cli.github.com) logged in (`gh auth login`) and `jq` (`brew install gh jq`).
 
 1. Get a webhook for the Google Chat space: space name → **Apps & integrations** → **Webhooks** → **Add webhook**, then copy the URL.
-2. Clone this repo, then run the installer and paste the webhook and your name when asked:
+2. Clone this repo, then run the installer and paste the webhook, your name and your Task Manager API key (optional, see above) when asked:
 
    ```
    sh install.sh
    ```
 
-   It installs [Obsidian](https://obsidian.md) if it's missing, creates and opens the vault, copies the hook to `~/.claude/`, adds it to `~/.claude/settings.json` without touching your other hooks (backup: `~/.config/daily-report/state/settings.json.bak`), and schedules the 4:40 and 5:00 jobs.
+   It installs [Obsidian](https://obsidian.md) if it's missing, creates and opens the vault, copies the hook and the `sprint-tasks` skill to `~/.claude/`, adds the hooks to `~/.claude/settings.json` without touching your other hooks (backup: `~/.config/daily-report/state/settings.json.bak`), and schedules the 4:40 and 5:00 jobs.
 3. **Restart Claude Code** (quit every open session) so the hook loads. Times only appear for sessions started after this.
 4. Check it without sending anything:
 
@@ -104,6 +124,9 @@ In `~/.config/daily-report`:
 | `polish.sh` | Asks Claude (or Groq) to word the report |
 | `times.py` | Turns today's session stretches into hours per task |
 | `local.sh` | Finds unpushed and uncommitted work in your local repos |
+| `tasks.py` | Creates sprint tasks and moves their statuses (Task Manager) |
+| `tasks_key` | Your Task Manager API key. Never share or commit it. |
+| `tasks.log` | Every task status change and Task Manager error |
 | `prompt.txt` | What the AI is asked to write |
 | `sessions/` | One file per Claude Code session: repo, branch and active stretches, written by the hook |
 | `projects.json` | Repo name → heading, e.g. `"frontend-motforex-dashboard": "Mot Dashboard"`. Repos not listed show their raw name. |
@@ -119,7 +142,8 @@ Elsewhere:
 | Path | What it is |
 | :- | :- |
 | `~/.claude/vault_context.py`, `~/.claude/vault_digest.py` | The Claude Code hook |
-| `~/.claude/settings.json` | Hook entries for SessionStart, Stop, SessionEnd, PreCompact and PostCompact |
+| `~/.claude/settings.json` | Hook entries for SessionStart, Stop, SessionEnd, PreCompact and PostCompact, plus `tasks.py` on Stop and PostToolUse (Bash) |
+| `~/.claude/skills/sprint-tasks/` | The skill that creates sprint tasks from your plan |
 | `~/Documents/Obsidian Vault/Claude/` | `Sessions/` notes, `Daily/` notes, `Templates/`, `Bases/` |
 | `~/Library/LaunchAgents/com.$USER.daily-pr-*.plist` | The 4:40 and 5:00 jobs |
 
@@ -133,6 +157,11 @@ Elsewhere:
 | `report.sh review` | Opens the review page now |
 | `report.sh update` | Pulls the latest version and reinstalls, keeping your settings |
 | `report.sh` | Sends now. **Posts to the real chat.** |
+| `tasks.py sprints` | Lists your Task Manager projects and their sprints |
+| `tasks.py list "2027 Deposit Bonus"` | Your tasks in a sprint, with status |
+| `tasks.py set MFTT-37 "In review"` | Sets a status by hand (any direction) |
+
+`--dry-run` never changes Task Manager; `draft`, `review` and sending do (they sync task statuses). Run `tasks.py` as `/usr/bin/python3 ~/.config/daily-report/tasks.py`.
 
 ## Troubleshooting
 
@@ -141,6 +170,7 @@ Elsewhere:
 - **Lines are plain PR titles**: Claude couldn't be reached. Run `claude -p "hi"` in a terminal; if it asks you to log in, run `claude` once and log in.
 - **Nothing sent at 5 PM**: the job retries every 10 minutes and catches up the next morning. Check `report.log`.
 - **Review page didn't open**: check `review.log`. It only opens on weekdays.
+- **A task didn't move**: check the branch name or the PR's `Refs:` footer has the key (`MFTT-37`, not `37`), that the task is assigned to you (or to nobody), and look in `~/.config/daily-report/tasks.log`. Restart Claude Code after installing so the hooks load.
 - **Stop it**: `launchctl bootout gui/$(id -u)/com.$USER.daily-pr-report` (and `…daily-pr-review`). To stop the hook, remove the `vault_context.py` entries from `~/.claude/settings.json`.
 
 ## Limits
