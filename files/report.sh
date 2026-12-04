@@ -111,6 +111,11 @@ build() {
   rm -f "$edited"
 }
 
+sync_tasks() {
+  [ -s "$dir/tasks_key" ] && [ -s "$draft.json" ] || return 0
+  /usr/bin/python3 "$dir/tasks.py" sync "$draft.json" || echo "$today: task status sync failed, see tasks.log" >&2
+}
+
 case "$mode" in
   --dry-run)
     draft=$(mktemp) && edited="$draft.edited"
@@ -118,15 +123,18 @@ case "$mode" in
     cat "$draft"
     rm -f "$draft" "$draft.json" ;;
   draft)
-    build || echo "$today: no PRs" ;;
+    build || echo "$today: no PRs"
+    sync_tasks ;;
   review)
     [ -e "$sent" ] || [ -e "$skipped" ] && exit 0
     [ -e "$edited" ] || build || echo "$today: no PRs, opening an empty draft"
+    sync_tasks
     /usr/bin/python3 "$dir/review.py" "$today" ;;
   send)
     [ -e "$sent" ] && { echo "$today: already sent"; exit 0; }
     [ -e "$skipped" ] && { echo "$today: skipped"; exit 0; }
     [ -e "$edited" ] || build || { echo "$today: no PRs, nothing sent"; touch "$skipped"; exit 0; }
+    sync_tasks
     jq -n --rawfile text "$draft" '{text: ($text | rtrimstr("\n"))}' |
       curl -fsS -X POST -H 'Content-Type: application/json; charset=UTF-8' -d @- "$(cat "$dir/webhook")" >/dev/null
     touch "$sent"
