@@ -55,6 +55,10 @@
   button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   aside h2 { font-size: 18px; margin: 0 0 4px; }
   .hint { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .tm-title { margin-top: 28px !important; }
+  #tm { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  #tm li { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+  #tm .why { color: var(--muted); }
   #tasks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
   .task { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .task-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
@@ -106,11 +110,15 @@
       <h2 id="tasks-title">Tasks</h2>
       <p class="hint">Hours start from your Claude Code time. Change them if you worked longer.</p>
       <ul id="tasks"></ul>
+      <h2 id="tm-title" class="tm-title">Task changes today</h2>
+      <p class="hint">What Claude changed in Task Manager. Fix anything wrong on the task itself.</p>
+      <ul id="tm"></ul>
     </aside>
   </div>
 </main>
-<script>const DRAFT = __DRAFT__, PRS = __PRS__;</script>
+<script>const DRAFT = __DRAFT__, PRS = __PRS__, TM = __TM__;</script>
 <script src="chat.js"></script>
 <script src="review.js"></script>
+<script src="tm.js"></script>
 </body>
 </html>

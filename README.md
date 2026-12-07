@@ -24,6 +24,8 @@ Four parts, all on your Mac:
 3. **Your Claude Code** (at 4:40 PM). Writes one summary line and up to 3 detail lines per task in a single small headless call.
 4. **Review page and sender** (4:40–5:00 PM and after). You edit, then it posts to Google Chat.
 
+With the org library's `task` skill (`~/Documents/library/skills/task`), the 4:40 job first runs its Task Manager sweep (merged PRs → Done), and the review page lists every Task Manager change Claude made today. The installer sets it up when the library is cloned there and asks for your Task Manager key.
+
 | Time | What happens |
 | :- | :- |
 | all day | The hook records your Claude Code sessions. |
@@ -101,6 +103,7 @@ In `~/.config/daily-report`:
 | :- | :- |
 | `report.sh` | Builds, reviews and sends the report |
 | `review.py`, `review.html`, `review.js`, `chat.js` | The 4:40 review page and its Chat-format editor |
+| `tm.js` | The review page's "Task changes today" list |
 | `polish.sh` | Asks Claude (or Groq) to word the report |
 | `times.py` | Turns today's session stretches into hours per task |
 | `local.sh` | Finds unpushed and uncommitted work in your local repos |
@@ -122,6 +125,7 @@ Elsewhere:
 | `~/.claude/settings.json` | Hook entries for SessionStart, Stop, SessionEnd, PreCompact and PostCompact |
 | `~/Documents/Obsidian Vault/Claude/` | `Sessions/` notes, `Daily/` notes, `Templates/`, `Bases/` |
 | `~/Library/LaunchAgents/com.$USER.daily-pr-*.plist` | The 4:40 and 5:00 jobs |
+| `~/.config/task-manager/` | Copy of the `task` skill's `tm` for the 4:40 job, plus `log.jsonl` (every Task Manager change) |
 
 ## Commands
 
