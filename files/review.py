@@ -27,6 +27,12 @@ def pr_list():
     return prs.read_text() if prs.exists() else "[]"
 
 
+def tm_changes():
+    tm = Path.home() / ".config/task-manager/tm.py"
+    out = subprocess.run(["/usr/bin/python3", str(tm), "today"], capture_output=True, text=True) if tm.exists() else None
+    return out.stdout.strip() if out and out.returncode == 0 and out.stdout.strip() else "[]"
+
+
 def save(text):
     draft.write_text(text.rstrip("\n") + "\n")
     edited.touch()
@@ -42,10 +48,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path in ("/chat.js", "/review.js"):
+        if self.path in ("/chat.js", "/review.js", "/tm.js"):
             return self.reply((here / self.path[1:]).read_text(), "text/javascript")
         page = (here / "review.html").read_text()
-        page = page.replace("__DRAFT__", json.dumps(draft.read_text())).replace("__PRS__", pr_list())
+        page = page.replace("__DRAFT__", json.dumps(draft.read_text())).replace("__PRS__", pr_list().replace("</", "<\\/")).replace("__TM__", tm_changes().replace("</", "<\\/"))
         self.reply(page, "text/html")
 
     def do_POST(self):
