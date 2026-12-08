@@ -28,7 +28,7 @@ def pr_list():
 
 
 def tm_changes():
-    tm = Path.home() / ".config/task-manager/tm.py"
+    tm = Path.home() / ".claude/skills/task-sync/tm.py"
     out = subprocess.run(["/usr/bin/python3", str(tm), "today"], capture_output=True, text=True) if tm.exists() else None
     return out.stdout.strip() if out and out.returncode == 0 and out.stdout.strip() else "[]"
 

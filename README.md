@@ -125,7 +125,7 @@ Elsewhere:
 | `~/.claude/settings.json` | Hook entries for SessionStart, Stop, SessionEnd, PreCompact and PostCompact |
 | `~/Documents/Obsidian Vault/Claude/` | `Sessions/` notes, `Daily/` notes, `Templates/`, `Bases/` |
 | `~/Library/LaunchAgents/com.$USER.daily-pr-*.plist` | The 4:40 and 5:00 jobs |
-| `~/.config/task-manager/` | Copy of the `task` skill's `tm` for the 4:40 job, plus `log.jsonl` (every Task Manager change) |
+| `~/.config/task-manager/log.jsonl` | Every Task Manager change; the 4:40 job runs the linked `task-sync` skill's `tm` |
 
 ## Commands
 

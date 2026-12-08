@@ -120,7 +120,7 @@ case "$mode" in
   draft)
     build || echo "$today: no PRs" ;;
   review)
-    [ ! -f "$HOME/.config/task-manager/tm.py" ] || /usr/bin/python3 "$HOME/.config/task-manager/tm.py" sweep || true
+    [ ! -f "$HOME/.claude/skills/task-sync/tm.py" ] || /usr/bin/python3 "$HOME/.claude/skills/task-sync/tm.py" sweep || true
     [ -e "$sent" ] || [ -e "$skipped" ] && exit 0
     [ -e "$edited" ] || build || echo "$today: no PRs, opening an empty draft"
     /usr/bin/python3 "$dir/review.py" "$today" ;;

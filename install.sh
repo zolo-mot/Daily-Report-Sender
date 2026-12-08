@@ -38,7 +38,7 @@ jq --arg c '~/.claude/vault_context.py 2>/dev/null || true' '
   "$dst/state/settings.json.bak" > "$settings"
 lib="$HOME/Documents/library/skills"
 if [ -f "$lib/task-sync/tm.py" ]; then
-  mkdir -p "$HOME/.config/task-manager" "$HOME/.claude/skills" && cp "$lib"/task-sync/*.py "$HOME/.config/task-manager/"
+  mkdir -p "$HOME/.claude/skills"
   for s in task-sync fe-pr; do [ -e "$HOME/.claude/skills/$s" ] || ln -s "$lib/$s" "$HOME/.claude/skills/$s"; done
   security find-generic-password -s tasks-otmops -w >/dev/null 2>&1 || {
     printf "Task Manager API key (Read and write, from its API page; Enter to skip): " && read -rs tk && echo
