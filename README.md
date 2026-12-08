@@ -24,7 +24,7 @@ Four parts, all on your Mac:
 3. **Your Claude Code** (at 4:40 PM). Writes one summary line and up to 3 detail lines per task in a single small headless call.
 4. **Review page and sender** (4:40–5:00 PM and after). You edit, then it posts to Google Chat.
 
-With the org library's `task-sync` skill (`~/Documents/library/skills/task-sync`), the 4:40 job first runs its Task Manager sweep (merged PRs → Done), and the review page lists every Task Manager change Claude made today. The installer sets it up when the library is cloned there and asks for your Task Manager key.
+With the org library's `task-sync` skill, the 4:40 job first runs its Task Manager sweep (merged PRs → Done), and the review page lists every Task Manager change Claude made today. The installer sets it up when it finds the library: through an existing `~/.claude/skills/task-sync` link, else at `$LIBRARY` or `~/Documents/library` (clone it elsewhere and run `LIBRARY=~/code/library sh install.sh` once). It asks for your Task Manager key, and replaces the hooks and `task` link of the skill's old name.
 
 | Time | What happens |
 | :- | :- |
