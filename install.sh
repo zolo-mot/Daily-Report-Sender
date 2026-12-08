@@ -36,20 +36,26 @@ jq --arg c '~/.claude/vault_context.py 2>/dev/null || true' '
     else .hooks[$ev] += [{hooks: [{type: "command", command: $c, timeout: 30} + $extra]}] end;
   hook("SessionStart"; {}) | hook("Stop"; {async: true}) | hook("SessionEnd"; {}) | hook("PreCompact"; {}) | hook("PostCompact"; {})' \
   "$dst/state/settings.json.bak" > "$settings"
-lib="$HOME/Documents/library/skills"
+lib="${LIBRARY:-$HOME/Documents/library}/skills"
+[ -L "$HOME/.claude/skills/task-sync" ] && lib=$(dirname "$(readlink "$HOME/.claude/skills/task-sync")")
 if [ -f "$lib/task-sync/tm.py" ]; then
+  [ -L "$HOME/.claude/skills/task" ] && rm "$HOME/.claude/skills/task"
   mkdir -p "$HOME/.config/task-manager" "$HOME/.claude/skills" && cp "$lib"/task-sync/*.py "$HOME/.config/task-manager/"
   for s in task-sync fe-pr; do [ -e "$HOME/.claude/skills/$s" ] || ln -s "$lib/$s" "$HOME/.claude/skills/$s"; done
   security find-generic-password -s tasks-otmops -w >/dev/null 2>&1 || {
     printf "Task Manager API key (Read and write, from its API page; Enter to skip): " && read -rs tk && echo
     [ -z "$tk" ] || security add-generic-password -s tasks-otmops -a "$USER" -w "$tk"
   }
-  tm='/usr/bin/python3 ~/Documents/library/skills/task-sync/tm.py hook'
-  jq --arg p "$tm prompt 2>/dev/null || true" --arg s "$tm session 2>/dev/null || true" --arg r "$tm pr 2>/dev/null || true" '
+  tm='/usr/bin/python3 ~/.claude/skills/task-sync/tm.py hook'
+  jq --arg t "$tm" --arg p "$tm prompt 2>/dev/null || true" --arg s "$tm session 2>/dev/null || true" --arg r "$tm pr 2>/dev/null || true" '
     def add($ev; $m; $c; $x): if [.hooks[$ev][]?.hooks[]?.command] | index($c) then .
       else .hooks[$ev] += [$m + {hooks: [{type: "command", command: $c} + $x]}] end;
+    def stale: any(.hooks[]?.command // ""; test("/tm[.]py hook") and (startswith($t) | not));
+    .hooks |= with_entries(.value |= map(select(stale | not))) |
     add("SessionStart"; {}; $s; {timeout: 5}) | add("UserPromptSubmit"; {}; $p; {timeout: 5}) | add("PostToolUse"; {matcher: "Bash"}; $r; {timeout: 20, async: true})' \
     "$settings" > "$settings.new" && mv "$settings.new" "$settings"
+else
+  echo "Task Manager skipped: no task-sync skill in $lib. Pull the library, or point to your clone: LIBRARY=<path> ~/.config/daily-report/report.sh update"
 fi
 open "obsidian://open?path=$(jq -rn --arg p "$vault" '$p | @uri')" || true
 
